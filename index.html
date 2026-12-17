@@ -79,11 +79,14 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
 .sub-h{font-size:12px;font-weight:700;color:var(--text-3);margin:14px 0 6px}
 /* views list */
 .vlist{display:grid;gap:4px}
-.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:6px 6px 6px 10px;background:#fff;cursor:pointer}
+.vrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:6px 6px 6px 10px;background:#fff;cursor:pointer}
 .vrow.on{border-color:#000;box-shadow:inset 3px 0 0 var(--red)}
 .vrow .t{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vrow .s{font-size:11.5px;color:var(--text-3)}
 .vrow .acts{display:flex}
+.vrow .grip{cursor:grab;color:var(--text-3);font-size:14px;line-height:1;padding:6px 2px;touch-action:none;user-select:none;letter-spacing:-2px}.vrow .grip:hover{color:#000}
+.vrow.dragging{opacity:.45}.vrow.dropB{box-shadow:0 -3px 0 0 var(--red)}.vrow.dropA{box-shadow:0 3px 0 0 var(--red)}
+.vlist.reordering .vrow{cursor:grabbing}
 .seg{display:flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:#fff}
 .seg button{flex:1;border:0;border-radius:0;min-height:32px;padding:4px 8px;font-size:12.5px;font-weight:600}
 .seg button+button{border-left:1px solid var(--border)}
@@ -166,6 +169,12 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
 .vneed{margin-top:10px;border:1px solid var(--border-subtle);border-radius:var(--r-md);overflow:hidden}.vneed div{display:flex;gap:8px;padding:6px 8px;font-size:12.5px;border-bottom:1px solid var(--border-subtle);align-items:baseline}.vneed div:last-child{border-bottom:0}
 .vneed .a{font-weight:700;width:118px;flex:none}.vneed .w{flex:1;color:var(--text-2)}.vneed .ok{color:#0D6B57;font-weight:600}.vneed .miss{color:#B00020;font-weight:700}
 .rotbtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.rotbtns button{min-height:30px;padding:2px 8px;font-size:12.5px}
+.vgrp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:12px 0 6px}
+.vcard{border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:7px 9px;margin-bottom:6px;background:#fff;cursor:pointer}.vcard:hover{border-color:#000}
+.vcard.miss{border-color:#F3B6C0;background:#FFF5F6;cursor:default}
+.vcard .vh{display:flex;align-items:baseline;gap:8px}.vcard .vn{font-weight:700;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcard.miss .vn{color:#B00020}
+.vcard .ang{font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums;background:#231F20;color:#fff;border-radius:99px;padding:1px 8px}
+.vcard .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.vcard .chips span{font-size:11.5px;font-weight:600;background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums}
 .vstat{bottom:20px!important;position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.78);color:#fff;font-size:12.5px;border-radius:var(--r-md);padding:5px 10px;pointer-events:none}
 .vhelp{position:absolute;right:12px;bottom:12px;background:#fff;border:1px solid var(--border);color:var(--text-2);font-size:12.5px;border-radius:var(--r-md);padding:6px 10px;pointer-events:none;max-width:min(420px,60%)}
 .busy{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000;color:#fff;font-size:13.5px;border-radius:var(--r-md);padding:8px 14px;display:flex;gap:10px;align-items:center}
@@ -1265,7 +1274,7 @@ $('#vPreset').innerHTML=PRESETS.map(p=>`<option value="${p[0]}">${esc(p[1])}</op
 function renderViews(){
   const v=V();
   $('#viewCnt').textContent=P.views.length+' view'+(P.views.length>1?'s':'');
-  $('#vlist').innerHTML=P.views.map(x=>`<div class="vrow${x.id===P.cur?' on':''}" data-id="${x.id}"><div><div class="t">${esc(x.name)}</div><div class="s">${n2(x.rot)}° · ${n2(x.fw)} × ${n2(x.fh)} in${x.hl.rooms.length?' · breakout':''}</div></div><div class="acts"><button class="icon-btn" data-a="del" aria-label="Delete ${esc(x.name)}" ${P.views.length>1?'':'disabled'}>✕</button></div></div>`).join('');
+  $('#vlist').innerHTML=P.views.map(x=>`<div class="vrow${x.id===P.cur?' on':''}" data-id="${x.id}"><span class="grip" title="Drag to reorder" aria-label="Drag to reorder ${esc(x.name)}">⋮⋮</span><div><div class="t">${esc(x.name)}</div><div class="s">${n2(x.rot)}° · ${n2(x.fw)} × ${n2(x.fh)} in${x.hl.rooms.length?' · breakout':''}</div></div><div class="acts"><button class="icon-btn" data-a="del" aria-label="Delete ${esc(x.name)}" ${P.views.length>1?'':'disabled'}>✕</button></div></div>`).join('');
   $('#ntRow').hidden=v.part!=='both';$('#btnNtReset').disabled=!(v.ntPos||(v.ntOff&&(v.ntOff.x||v.ntOff.y))||(+v.ntScale||1)!==1);$('#ntScale').value=Math.round((+v.ntScale||1)*100);$('#ntScalev').textContent=Math.round((+v.ntScale||1)*100)+'%';
   $('#vPrivate').checked=!!v.private;$('#mkScope').disabled=!!v.private;
   $('#vName').value=v.name;$('#vPart').value=v.part;$('#vW').value=v.fw;$('#vH').value=v.fh;$('#vPreset').value=preset(v);
@@ -1274,7 +1283,17 @@ function renderViews(){
   $('#vNorth').checked=!!v.north;$('#vNorthPos').value=v.northPos||'tr';$('#northOff').value=P.northOff||0;$('#northRow').hidden=$('#northHint').hidden=!v.north;
   renderBreakout();
 }
-$('#vlist').onclick=async e=>{const row=e.target.closest('.vrow');if(!row)return;const id=row.dataset.id;
+// drag a view's handle to reorder the list
+$('#vlist').onpointerdown=e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const list=$('#vlist'),row=g.closest('.vrow'),id=row.dataset.id;
+  g.setPointerCapture(e.pointerId);row.classList.add('dragging');list.classList.add('reordering');let to=null;
+  const clear=()=>list.querySelectorAll('.dropA,.dropB').forEach(r=>r.classList.remove('dropA','dropB'));
+  g.onpointermove=ev=>{clear();const rows=[...list.querySelectorAll('.vrow')];to=null;
+    for(const [i,r] of rows.entries()){const b=r.getBoundingClientRect();if(ev.clientY<b.top+b.height/2){to=i;r.classList.add('dropB');break}}
+    if(to==null){to=rows.length;rows[rows.length-1].classList.add('dropA')}};
+  g.onpointerup=()=>{g.onpointermove=g.onpointerup=null;clear();row.classList.remove('dragging');list.classList.remove('reordering');
+    if(to==null)return;const from=P.views.findIndex(v=>v.id===id);let t=to;if(t>from)t--;if(t===from)return;
+    const [v]=P.views.splice(from,1);P.views.splice(t,0,v);renderViews();changed()}};
+$('#vlist').onclick=async e=>{if(e.target.closest('.grip'))return;const row=e.target.closest('.vrow');if(!row)return;const id=row.dataset.id;
   if(e.target.closest('[data-a=del]')){const x=P.views.find(q=>q.id===id);if(!await ask(`Delete the view “${x.name}”? Its own markers go with it.`,'Delete view'))return;P.views=P.views.filter(q=>q.id!==id);if(P.cur===id)P.cur=P.views[0].id;P.markers=P.markers.filter(m=>m.scope!==id)}
   else{P.cur=id;cz.z=1;cz.cx=cz.cy=null;$('#czFit').textContent='100%'}
   sel=null;renderAll();changed()};
@@ -1391,7 +1410,9 @@ function renderSP(){const box=$('#spSec');if(!box)return;
   box.innerHTML=`<div class="btns" style="margin-top:0">${pv&&P.cur===pv.id?'':'<button class="dark" id="spOpen">Open sign plan view</button>'}<button id="spAdd">Add sign</button><button id="spCopy">Copy list</button></div>
     <div class="hint">In the plan view, drag a sign to move it; select it to turn it. Side B is always the back, 180° from Side A. Positive = clockwise.</div>
     <div class="albl">Views needed: ${gs.length}${miss.length?` · <span style="color:#B00020">${miss.length} missing</span>`:' · all made'}</div>
-    <div class="vneed">${gs.map(g=>`<div><span class="a">${g.p==='nt'?'North Tower':'Conv. Center'} ${fmtA(g.a)}</span><span class="w">${g.faces.map(f=>f.sg.id.slice(3)+f.side).join(', ')}</span>${vname(g.p,g.a)}</div>`).join('')}</div>
+    ${[['cc','Convention Center'],['nt','North Tower']].map(([pk,pn])=>{const list=gs.filter(g=>g.p===pk).map(g=>({...g,v:viewFor(g.p,g.a)}));if(!list.length)return '';
+      list.sort((x,y)=>(!x.v)-(!y.v)||(x.v&&y.v?x.v.name.localeCompare(y.v.name,undefined,{numeric:true}):Math.abs(x.a)-Math.abs(y.a)));
+      return `<div class="vgrp">${pn}</div>`+list.map(g=>`<div class="vcard${g.v?'':' miss'}"${g.v?` data-goto="${g.v.id}" title="Open ${esc(g.v.name)}"`:''}><div class="vh"><span class="vn">${g.v?esc(g.v.name.replace(/\s*·\s*North Tower$/,'')):'Not made yet'}</span><span class="ang">${fmtA(g.a)}</span></div><div class="chips">${g.faces.map(f=>`<span>${f.sg.id.slice(3)} ${f.side}</span>`).join('')}</div></div>`).join('')}).join('')}
     ${miss.length?`<div class="btns"><button class="dark" id="spMake">Create ${miss.length} missing view${miss.length>1?'s':''}</button></div><div class="hint">New views copy the frame and settings of your nearest-angle sign view; labels start in their automatic places for you to hand-craft. A view at the same angle on another map (Main View at 0°) is copied with its label work, minus the North Tower.</div>`:''}
     <table class="sptab"><thead><tr><th>Sign</th><th>A</th><th>B</th><th>Status</th></tr></thead><tbody>${P.signs.map(sg=>{const [k,t]=spStatus(sg);return `<tr data-sg="${sg.id}" class="${sel&&sel.type==='sign'&&sel.id===sg.id?'on':''}" title="${esc(sg.name)}"><td><b>${sg.id}</b><div class="s" style="font-size:11.5px;color:var(--text-3)">${esc(sg.name)}</div></td><td class="n">${usesSide(sg,'A')?fmtA(nrmA(sg.rot)):'<span style="color:var(--text-3)">—</span>'}</td><td class="n">${usesSide(sg,'B')?fmtA(nrmA(sg.rot+180)):'<span style="color:var(--text-3)">—</span>'}</td><td><span class="stp ${k}">${t}</span></td></tr>`}).join('')}</tbody></table>`;
   $('#spOpen')&&($('#spOpen').onclick=()=>{const v=spView();if(v){P.cur=v.id;sel=null;renderAll();changed()}else setupSignPlan()});
@@ -1399,6 +1420,7 @@ function renderSP(){const box=$('#spSec');if(!box)return;
   $('#spCopy').onclick=async()=>{const txt=['Sign\tName\tFaces\tSide A\tSide B\tStatus\tView A\tView B',...P.signs.map(sg=>{const a=nrmA(sg.rot),b=nrmA(sg.rot+180),va=viewFor(sg.p,a),vb=viewFor(sg.p,b),uA=usesSide(sg,'A'),uB=usesSide(sg,'B');return [sg.id,sg.name,uA&&uB?'Both':uA?'A only':'B only',uA?fmtA(a):'',uB?fmtA(b):'',spStatus(sg)[1],uA?(va?va.name:'missing'):'',uB?(vb?vb.name:'missing'):''].join('\t')})].join('\n');
     try{await navigator.clipboard.writeText(txt);toast('Copied: paste into Excel or Sheets.')}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Copied.')}catch(_){toast('Copy was blocked here.')}t.remove()}};
   $('#spMake')&&($('#spMake').onclick=makeViews);
+  box.querySelectorAll('.vcard[data-goto]').forEach(c=>c.onclick=()=>{P.cur=c.dataset.goto;sel=null;renderAll();changed()});
   box.querySelectorAll('[data-sg]').forEach(tr=>tr.onclick=()=>{const v=spView();if(v&&P.cur!==v.id){P.cur=v.id;renderViews()}sel={type:'sign',id:tr.dataset.sg};extraSel.clear();renderSel();frame()})}
 function makeViews(){const miss=spGroups().filter(g=>!viewFor(g.p,g.a));if(!miss.length)return;
   const sv=P.views.filter(v=>!v.signPlan&&spGroups().some(g=>viewFor(g.p,g.a)===v)); // sign views that exist: the templates
@@ -1406,6 +1428,8 @@ function makeViews(){const miss=spGroups().filter(g=>!viewFor(g.p,g.a));if(!miss
   const angD=(a,b)=>{const d=Math.abs(nrmA(a-b));return d};
   let num=Math.max(0,...P.views.map(v=>{const m=/View #(\d+)/.exec(v.name);return m?+m[1]:0}));
   const before=P.views.filter(v=>!v.signPlan);
+  const aspect=(p,a)=>{const pts=partPts[p],c=Math.cos(a*D),s=Math.sin(a*D);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<pts.length;i+=2){const x=c*pts[i]-s*pts[i+1],y=s*pts[i]+c*pts[i+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return (x1-x0)/(y1-y0)};
+  const orient=(v,p,a)=>{const r=aspect(p,a),lo=Math.min(v.fw,v.fh),hi=Math.max(v.fw,v.fh);if(r>1.08){v.fw=hi;v.fh=lo}else if(r<1/1.08){v.fw=lo;v.fh=hi}};
   const made=[],aSet=new Set(spFaces().filter(f=>f.side==='A').map(f=>f.p+':'+f.a));
   const done=new Set();
   for(const g of miss){const key=g.p+':'+g.a;if(done.has(key))continue;
@@ -1418,7 +1442,7 @@ function makeViews(){const miss=spGroups().filter(g=>!viewFor(g.p,g.a));if(!miss
       let v;
       if(same){v=JSON.parse(JSON.stringify(same));v.ntPos=null;v.ntOff={x:0,y:0};v.ntScale=1;v.fw=tp.fw;v.fh=tp.fh;v.zoom=tp.zoom;v.px=0;v.py=0}
       else{v={...newView(),fw:tp.fw,fh:tp.fh,zoom:tp.zoom,north:tp.north,northPos:tp.northPos,hl:{...JSON.parse(JSON.stringify(tp.hl)),rooms:[]}}}
-      v.id=uid();v.part=gg.p;v.rot=gg.a;v.private=false;delete v.signPlan;
+      v.id=uid();v.part=gg.p;v.rot=gg.a;v.private=false;delete v.signPlan;orient(v,gg.p,gg.a);
       v.name=`View #${n} ${L}${gg.p==='nt'?' · North Tower':''}`;P.views.push(v);made.push(v.name+(same?` (from ${same.name})`:` (from ${tp.name})`));done.add(gg.p+':'+gg.a)};
     if(oppMiss&&!done.has(oppKey)){const first=isA?g:oppMiss,second=isA?oppMiss:g;mk(first,'A');mk(second,'B')}
     else mk(g,isA?'A':'B')}
