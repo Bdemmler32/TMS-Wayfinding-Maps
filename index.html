@@ -159,6 +159,13 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
 .privchk{align-items:flex-start;margin:10px 0 2px}.privchk .s{display:block;font-size:12px;color:var(--text-3);font-weight:400}
 .tmkrow{display:flex;gap:12px;align-items:flex-start;margin-top:8px}.tmkprev{width:64px;height:64px;flex:none;display:grid;place-items:center;border:1px solid var(--border-subtle);border-radius:var(--r-md);background:#fff}
 .tmkprev svg{width:56px;height:56px}
+.sptab{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.sptab th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);text-align:left;padding:4px 4px;border-bottom:1px solid var(--border)}
+.sptab td{padding:5px 4px;border-bottom:1px solid var(--border-subtle);vertical-align:top}.sptab tr{cursor:pointer}.sptab tbody tr:hover{background:var(--bg-subtle)}.sptab tr.on{background:#FDEBEE}
+.sptab td.n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.sptab .miss{color:#B00020;font-weight:700}
+.stp{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;white-space:nowrap}.stp.ok{background:#E1F2EC;color:#0D6B57}.stp.chk{background:#FFE9C2;color:#7A4A00}.stp.ed{background:#F6D3DF;color:#990F3D}
+.vneed{margin-top:10px;border:1px solid var(--border-subtle);border-radius:var(--r-md);overflow:hidden}.vneed div{display:flex;gap:8px;padding:6px 8px;font-size:12.5px;border-bottom:1px solid var(--border-subtle);align-items:baseline}.vneed div:last-child{border-bottom:0}
+.vneed .a{font-weight:700;width:118px;flex:none}.vneed .w{flex:1;color:var(--text-2)}.vneed .ok{color:#0D6B57;font-weight:600}.vneed .miss{color:#B00020;font-weight:700}
+.rotbtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.rotbtns button{min-height:30px;padding:2px 8px;font-size:12.5px}
 .vstat{bottom:20px!important;position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.78);color:#fff;font-size:12.5px;border-radius:var(--r-md);padding:5px 10px;pointer-events:none}
 .vhelp{position:absolute;right:12px;bottom:12px;background:#fff;border:1px solid var(--border);color:var(--text-2);font-size:12.5px;border-radius:var(--r-md);padding:6px 10px;pointer-events:none;max-width:min(420px,60%)}
 .busy{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000;color:#fff;font-size:13.5px;border-radius:var(--r-md);padding:8px 14px;display:flex;gap:10px;align-items:center}
@@ -208,14 +215,18 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
       <div class="hint" id="northHint">“North on source map” is set once for every view: the compass bearing of the source map’s top edge, in degrees clockwise. Check it against the venue plan before printing.</div>
     </div>
   </details>
+  <details id="spBox">
+    <summary><span class="num">2</span>Sign plan <span class="cnt" id="spCnt"></span></summary>
+    <div class="sec" id="spSec"></div>
+  </details>
   <details open id="selBox">
-    <summary><span class="num">2</span>Selected <span class="cnt" id="selCnt"></span></summary>
+    <summary><span class="num">3</span>Selected <span class="cnt" id="selCnt"></span></summary>
     <label class="check popchk"><input type="checkbox" id="popChk"> Edit in a pop-up beside the selection</label>
     <div id="selHome"></div>
     <div class="sec" id="selSec"></div>
   </details>
   <details>
-    <summary><span class="num">3</span>Layers &amp; colours</summary>
+    <summary><span class="num">4</span>Layers &amp; colours</summary>
     <div class="sec"><div id="lyrList"></div>
       <div class="btns"><button id="btnResetColors">Reset colours</button></div>
       <div class="sub-h">Hidden and deleted items</div><div id="hidList"></div>
@@ -224,7 +235,7 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
     </div>
   </details>
   <details>
-    <summary><span class="num">4</span>Labels</summary>
+    <summary><span class="num">5</span>Labels</summary>
     <div class="sec">
       <div class="hint" style="margin-top:0">Sizes are in points at the printed size. Labels always sit level, wrap, and move out of rooms that are too small, connected by a trace line.</div>
       <div id="tstyles"></div>
@@ -240,7 +251,7 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
     </div>
   </details>
   <details>
-    <summary><span class="num">5</span>Markers &amp; icons</summary>
+    <summary><span class="num">6</span>Markers &amp; icons</summary>
     <div class="sec">
       <div class="hint" style="margin-top:0">Pick an icon, then click the map to place it. Markers stay upright and the labels move around them.</div>
       <div class="pal" id="pal"></div>
@@ -265,7 +276,7 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
     </div>
   </details>
   <details>
-    <summary><span class="num">6</span>Breakout</summary>
+    <summary><span class="num">7</span>Breakout</summary>
     <div class="sec">
       <div class="hint" style="margin-top:0">Choose rooms with <b>Pick rooms</b> in the tool bar, or add a whole group here. Then fade the rest, outline the pick, or crop the view to it.</div>
       <div class="chips" id="grpChips"></div>
@@ -279,7 +290,7 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
     </div>
   </details>
   <details open>
-    <summary><span class="num">7</span>Export</summary>
+    <summary><span class="num">8</span>Export</summary>
     <div class="sec">
       <label class="check" style="margin-top:0"><input type="checkbox" id="xOutline"> Text as outlines</label>
       <div class="hint">Off: real, editable text. Illustrator needs Bebas Neue Pro and Source Sans Pro installed. On: text becomes vector shapes, so it looks identical anywhere but can’t be retyped.</div>
@@ -619,6 +630,17 @@ function gatherLabels(v,hl){
 }
 function viewMarkers(v){return P.markers.filter(m=>!m.hidden&&(m.scope==='all'||m.scope===v.id)&&(v.part==='both'||m.p===v.part||!m.p))}
 
+const SIGNS_DEF=[{"id":"WF-01","name":"City Rooms #1","x":64.86,"y":535.58,"p":"cc","rot":-45,"def":-45,"flag":0,"note":""},{"id":"WF-02","name":"City Rooms #2","x":117.01,"y":483.08,"p":"cc","rot":-45,"def":-45,"flag":0,"note":""},{"id":"WF-03","name":"Central Atrium Entrance","x":151.37,"y":445.06,"p":"cc","rot":-45,"def":-45,"flag":0,"note":""},{"id":"WF-04","name":"Crystal Ballrooms #1 (A-F)","x":135.6,"y":320.35,"p":"cc","rot":0,"def":0,"flag":0,"note":""},{"id":"WF-05","name":"Crystal Ballrooms #2 (Inside Middle Hallway)","x":217.65,"y":324.63,"p":"cc","rot":0,"def":0,"flag":0,"note":""},{"id":"WF-06","name":"Crystal Ballrooms #3 (K-Q) and Palms","x":303.34,"y":354.88,"p":"cc","rot":0,"def":0,"flag":0,"note":""},{"id":"WF-07","name":"Palms #1 (Sago and Sabal)","x":304.2,"y":285.44,"p":"cc","rot":0,"def":0,"flag":0,"note":""},{"id":"WF-08","name":"Palms #2 To Palms Canary (3-4), Cypress and Magnolia","x":317.24,"y":387.8,"p":"cc","rot":-90,"def":-90,"flag":0,"note":""},{"id":"WF-09","name":"Palms #3 At Canary (3-4) and To Cypress Magnolia","x":389.64,"y":388.15,"p":"cc","rot":-90,"def":-90,"flag":0,"note":""},{"id":"WF-10","name":"To Cypress Magnolia","x":436.39,"y":373.99,"p":"cc","rot":-45,"def":-45,"flag":1,"note":"At the bend: −90° if it faces people arriving from the west."},{"id":"WF-11","name":"Cypress and Magnolia Entrance","x":461.11,"y":351.97,"p":"cc","rot":-45,"def":-45,"flag":0,"note":""},{"id":"WF-12","name":"Cypress 1 Alcove","x":498.79,"y":318.17,"p":"cc","rot":-45,"def":-45,"flag":1,"note":"Changes if it faces into the alcove."},{"id":"WF-13","name":"Magnolia #1 (1-9)","x":543.13,"y":310.66,"p":"cc","rot":-135,"def":-135,"flag":1,"note":"−135° if it faces down the corridor to rooms 1–9."},{"id":"WF-14","name":"Magnolia #2 (4-6)","x":597.76,"y":364.44,"p":"cc","rot":-135,"def":-135,"flag":1,"note":"Assumes readers walk SE from the main corridor."},{"id":"WF-15","name":"Magnolia #3 (10-24)","x":600.7,"y":253.33,"p":"cc","rot":-135,"def":-135,"flag":0,"note":""},{"id":"WF-16","name":"Magnolia #4 (19-24)","x":654.74,"y":311.33,"p":"cc","rot":-135,"def":-135,"flag":1,"note":"At a turn: −45° if it faces up the outer corridor to 19–24."},{"id":"WF-17","name":"Magnolia #5 (22-24)","x":686.08,"y":271.2,"p":"cc","rot":-45,"def":-45,"flag":0,"note":""},{"id":"WF-18","name":"North Tower #1 (Harbor Beach)","x":106.08,"y":191.5,"p":"nt","rot":-90,"def":-90,"flag":1,"note":"Corner: −90° if it faces along the Florida corridor."},{"id":"WF-19","name":"North Tower #2 (Vinoy)","x":233.35,"y":191.24,"p":"nt","rot":-90,"def":-90,"flag":1,"note":"Corner sign."},{"id":"WF-20","name":"North Tower #3 (West Indies)","x":231.46,"y":93.49,"p":"nt","rot":-90,"def":-90,"flag":1,"note":"Corner sign."},{"id":"WF-21","name":"North Tower #4 (Aruba)","x":104.48,"y":94.35,"p":"nt","rot":-90,"def":-90,"flag":1,"note":"Corner: −90° if it faces along the Caribbean corridor."}];
+const nrmA=a=>{a=((Math.round(a)%360)+360)%360;return a>180?a-360:a};
+// a sign on the plan: panel bar across the reader's line of sight, A/B reader dots, WF tag
+function signGeom(sg,G){const M=G.mOf(sg.p),c=mApply(M,sg.x,sg.y),u=Math.max(G.W,G.H)/2576,r=sg.rot*D;
+  const lin=(x,y)=>{const q=[M[0]*x+M[2]*y,M[1]*x+M[3]*y],l=Math.hypot(q[0],q[1])||1;return [q[0]/l,q[1]/l]};
+  const f=lin(-Math.sin(r),-Math.cos(r)),pn=lin(Math.cos(r),-Math.sin(r));
+  const L=Math.max(12,47*u),Dd=Math.max(15,61*u),rr=Math.max(6,17*u),fs=Math.max(9,26*u);
+  const tw=textW('bebas',sg.id,fs)+fs*0.9,th=fs*1.5,tc=[c[0]+pn[0]*(L+rr*0.6+tw/2),c[1]+pn[1]*(L+rr*0.6+tw/2)];
+  const A=[c[0]-f[0]*Dd,c[1]-f[1]*Dd],B=[c[0]+f[0]*Dd,c[1]+f[1]*Dd];
+  const xs=[c[0]-pn[0]*L,c[0]+pn[0]*L,A[0],B[0],tc[0]-tw/2,tc[0]+tw/2],ys=[c[1]-pn[1]*L,c[1]+pn[1]*L,A[1],B[1],tc[1]-th/2,tc[1]+th/2];
+  return {c,f,pn,L,D:Dd,rr,A,B,fs,tw,th,tc,box:{x0:Math.min(...xs)-rr,y0:Math.min(...ys)-rr,x1:Math.max(...xs)+rr,y1:Math.max(...ys)+rr}}}
 /* ---------------- labels: layout ---------------- */
 const hasBreaks=t=>/[\n|]/.test(t);
 function wraps(text,fk,fs){
@@ -943,7 +965,7 @@ function buildScene(v){
   if(v.north){const r=clamp(Math.min(G.W,G.H)*0.035,18,54),m=r*1.6,pos=v.northPos||'tr';
     north={x:pos.includes('r')?G.W-m:m,y:pos.includes('b')?G.H-m:m,r,a:v.rot+(+P.northOff||0)}}
   return {v,G,W:G.W,H:G.H,items,strokesForHl:fade?strokesForHl:[],hlPolys,fade,outline:v.hl.outline&&hl.size?{color:v.hl.color,w:v.hl.w}:null,
-    labels:lay.labels,markers:lay.markers,conflicts,outside,north,ntBox};
+    labels:lay.labels,markers:lay.markers,conflicts,outside,north,ntBox,signs:v.signPlan&&P.signs?P.signs.map(sg=>({...sg,g:signGeom(sg,G)})):null};
 }
 
 /* ---------------- shared drawing pieces ---------------- */
@@ -954,6 +976,31 @@ function tmkGeom(m,s){const t=String(m.inner||'').trim()||' ',fk='bebas',w1=Math
   return {t,fk,fs:Math.min(s*0.42,s*(m.shape==='square'?0.8:0.74)/w1),w:s}}
 function tmkText(m){const g=tmkGeom(m,m.s);return {t:g.t,fk:g.fk,fs:g.fs,x:m.px,y:m.py+FONTS[g.fk].cap*g.fs/2,color:m.tcolor||'#FFFFFF'}}
 const mkName=m=>m.kind==='text'?(m.inner||'Text marker'):iconOf(m.icon).name;
+
+// sign plan overlay
+const SRED='#D7141F';
+function signSVG(S,o){if(!S.signs)return '';const out=['<g id="Sign_plan">'];
+  for(const sg of S.signs){const g=sg.g,c=g.c,pn=g.pn,on=o.preview&&o.isSel&&o.isSel('sign',sg.id),f=FONTS.bebas;
+    out.push(`<g${o.preview?` data-sign="${sg.id}" style="cursor:move"`:` id="${uidOf(sg.id)}"`}>`);
+    if(on)out.push(`<circle cx="${n2(c[0])}" cy="${n2(c[1])}" r="${n2(g.D*1.7)}" fill="${SRED}" fill-opacity="0.15"/>`);
+    if(o.preview)out.push(`<rect x="${n2(g.box.x0)}" y="${n2(g.box.y0)}" width="${n2(g.box.x1-g.box.x0)}" height="${n2(g.box.y1-g.box.y0)}" fill="#fff" fill-opacity="0.001"/>`);
+    const a=[c[0]-pn[0]*g.L,c[1]-pn[1]*g.L],b=[c[0]+pn[0]*g.L,c[1]+pn[1]*g.L];
+    out.push(`<line x1="${n2(a[0])}" y1="${n2(a[1])}" x2="${n2(b[0])}" y2="${n2(b[1])}" stroke="#fff" stroke-width="${n2(g.rr*1.1+3)}" stroke-linecap="round"/><line x1="${n2(a[0])}" y1="${n2(a[1])}" x2="${n2(b[0])}" y2="${n2(b[1])}" stroke="${SRED}" stroke-width="${n2(g.rr*1.1)}" stroke-linecap="round"/>`);
+    for(const [t,P0,k] of [['A',g.A,-1],['B',g.B,1]]){const e=[c[0]+g.f[0]*g.rr*1.3*k,c[1]+g.f[1]*g.rr*1.3*k];
+      out.push(`<line x1="${n2(P0[0])}" y1="${n2(P0[1])}" x2="${n2(e[0])}" y2="${n2(e[1])}" stroke="${SRED}" stroke-width="1.5"/><circle cx="${n2(P0[0])}" cy="${n2(P0[1])}" r="${n2(g.rr)}" fill="${t==='A'?SRED:'#fff'}" stroke="${SRED}" stroke-width="1.5"/>`);
+      const ts=g.rr*1.3;out.push(`<path d="${f.ot.getPath(t,P0[0]-textW('bebas',t,ts)/2,P0[1]+f.cap*ts/2,ts).toPathData(2)}" fill="${t==='A'?'#fff':SRED}"/>`)}
+    out.push(`<rect x="${n2(g.tc[0]-g.tw/2)}" y="${n2(g.tc[1]-g.th/2)}" width="${n2(g.tw)}" height="${n2(g.th)}" rx="${n2(g.th/2)}" fill="#231F20"/>`);
+    out.push(`<path d="${f.ot.getPath(sg.id,g.tc[0]-textW('bebas',sg.id,g.fs)/2,g.tc[1]+f.cap*g.fs/2,g.fs).toPathData(2)}" fill="#fff"/>`);
+    out.push('</g>')}
+  out.push('</g>');return out.join('')}
+function signPDF(S,fillP,strokeP){if(!S.signs)return;const f=FONTS.bebas;
+  for(const sg of S.signs){const g=sg.g,c=g.c,pn=g.pn,a=[c[0]-pn[0]*g.L,c[1]-pn[1]*g.L],b=[c[0]+pn[0]*g.L,c[1]+pn[1]*g.L];
+    strokeP([['M',a[0],a[1]],['L',b[0],b[1]]],'#FFFFFF',g.rr*1.1+3,null,'round');strokeP([['M',a[0],a[1]],['L',b[0],b[1]]],SRED,g.rr*1.1,null,'round');
+    for(const [t,P0,k] of [['A',g.A,-1],['B',g.B,1]]){const e=[c[0]+g.f[0]*g.rr*1.3*k,c[1]+g.f[1]*g.rr*1.3*k],cs=parsePath(Cc(P0[0],P0[1],g.rr));
+      strokeP([['M',P0[0],P0[1]],['L',e[0],e[1]]],SRED,1.5);fillP(cs,t==='A'?SRED:'#FFFFFF');strokeP(cs,SRED,1.5);
+      const ts=g.rr*1.3;fillP(parsePath(f.ot.getPath(t,P0[0]-textW('bebas',t,ts)/2,P0[1]+f.cap*ts/2,ts).toPathData(2)),t==='A'?'#FFFFFF':SRED)}
+    fillP(parsePath(R(g.tc[0]-g.tw/2,g.tc[1]-g.th/2,g.tw,g.th,g.th/2)),'#231F20');
+    fillP(parsePath(f.ot.getPath(sg.id,g.tc[0]-textW('bebas',sg.id,g.fs)/2,g.tc[1]+f.cap*g.fs/2,g.fs).toPathData(2)),'#FFFFFF')}}
 function markerParts(m){ // -> [{segs (print), fill, stroke, sw}]
   if(m.kind==='text'){const g=tmkGeom(m,m.s),s=m.s,d=m.shape==='pill'?R(m.px-g.w/2,m.py-s/2,g.w,s,s/2):m.shape==='square'?R(m.px-s/2,m.py-s/2,s,s,s*0.18):Cc(m.px,m.py,s/2);
     return [{segs:parsePath(d),fill:m.color||'#E8112D',stroke:(+m.sw>0&&m.stroke)?m.stroke:null,sw:+m.sw||0}]}
@@ -1042,6 +1089,7 @@ function sceneSVG(S,o={}){
     out.push('</g>');
   }
   out.push('</g>');
+  out.push(signSVG(S,o));
   // labels
   out.push('<g id="Labels">');
   for(const L of S.labels){
@@ -1097,6 +1145,7 @@ async function scenePDF(S){
     strokeP(Lb.leader.map((p,i)=>[i?'L':'M',p[0],p[1]]),c,ld.w);
     if(ld.dot>0)fillP(parsePath(Cc(Lb.leader[0][0],Lb.leader[0][1],ld.dot/2)),c)}
   for(const mk of S.markers)for(const p of markerParts(mk)){if(p.fill)fillP(p.segs,p.fill,p.eo);if(p.stroke)strokeP(p.segs,p.stroke,p.sw)}
+  signPDF(S,fillP,strokeP);
   let nt=null;
   if(S.north){const n=northParts(S.north);fillP(n.circle,'#FFFFFF');strokeP(n.circle,'#231F20',S.north.r*0.07);fillP(n.arrow,'#231F20');nt=n}
   for(const Lb of S.labels)if(Lb.cont&&Lb.cp){const b=Lb.box,c=Lb.cont,sg=parsePath(R(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,Math.min(c.r,(b.y1-b.y0)/2)));
@@ -1128,7 +1177,7 @@ const extraSel=new Set();
 const isSel=(t,id)=>(sel&&sel.type===t&&sel.id===id)||extraSel.has(t+':'+id);
 const allSel=()=>[...(sel?[sel]:[]),...[...extraSel].map(k=>{const i=k.indexOf(':');return {type:k.slice(0,i),id:k.slice(i+1)}})];
 const cv=$('#cv'),view=$('#view');
-const HELP={tmarker:'Click the map to place a text marker. With Count up on, the number goes up after each one. Esc when done.',pan:'Drag to move the map inside the sign frame. Use Zoom in the sidebar to size it.',hand:'Drag to look around the canvas. Nothing gets selected or moved. Tip: hold Space with any tool.',marker:'Click to place the icon picked in Markers & icons.',text:'Click to add a text label.',rooms:'Click rooms to add or remove them from this view’s breakout.',select:''};
+const HELP={sign:'Click the map where the new sign stands. It gets the next WF number.',tmarker:'Click the map to place a text marker. With Count up on, the number goes up after each one. Esc when done.',pan:'Drag to move the map inside the sign frame. Use Zoom in the sidebar to size it.',hand:'Drag to look around the canvas. Nothing gets selected or moved. Tip: hold Space with any tool.',marker:'Click to place the icon picked in Markers & icons.',text:'Click to add a text label.',rooms:'Click rooms to add or remove them from this view’s breakout.',select:''};
 function setMode(m){mode=m;view.dataset.mode=m;$$('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));const h=HELP[m];$('#vhelp').hidden=!h;$('#vhelp').textContent=h||''}
 function frame(){if(!raf)raf=requestAnimationFrame(draw)}
 const strip=(k,v)=>k==='segs'?undefined:v;
@@ -1315,6 +1364,60 @@ function tmkPreview(m){const s=48,mk={...m,px:32,py:32,s};const g=tmkGeom(mk,s);
   return `<svg viewBox="${32-vb/2} 0 ${vb} 64">${markerParts(mk).map(p=>`<path d="${segsD(p.segs)}" fill="${p.fill||'none'}"${p.stroke?` stroke="${p.stroke}" stroke-width="${p.sw}"`:''}/>`).join('')}<text x="32" y="${32+FONTS.bebas.cap*g.fs/2}" font-family="'${FONTS.bebas.css}'" font-size="${g.fs}" text-anchor="middle" fill="${m.tcolor||'#fff'}">${esc(g.t)}</text></svg>`}
 function renderTmk(){const t=P.tmk;$('#tmkText').value=t.text;$('#tmkAuto').checked=!!t.auto;$('#tmkShape').value=t.shape;$('#tmkSize').value=t.size;$('#tmkFill').value=t.fill;$('#tmkTcol').value=t.tcolor;$('#tmkStroke').value=t.stroke;$('#tmkSw').value=t.sw;
   $('#tmkPrev').innerHTML=tmkPreview({kind:'text',inner:t.text,shape:t.shape,color:t.fill,tcolor:t.tcolor,stroke:t.stroke,sw:(+t.sw||0)*48/(+t.size||30)})}
+
+/* ---------------- sign plan ---------------- */
+const fmtA=a=>(a>0?'+':a<0?'−':'')+Math.abs(a)+'°';
+const spView=()=>P.views.find(v=>v.signPlan);
+function spFaces(){const out=[];for(const sg of P.signs||[]){out.push({sg,side:'A',p:sg.p,a:nrmA(sg.rot)});out.push({sg,side:'B',p:sg.p,a:nrmA(sg.rot+180)})}return out}
+const viewFor=(p,a)=>P.views.find(v=>!v.signPlan&&v.part===p&&Math.abs(nrmA(v.rot)-a)<0.5);
+function spGroups(){const m=new Map();for(const f of spFaces()){const k=f.p+':'+f.a;if(!m.has(k))m.set(k,{p:f.p,a:f.a,faces:[]});m.get(k).faces.push(f)}
+  return [...m.values()].sort((x,y)=>(x.p===y.p?0:x.p==='cc'?-1:1)||(Math.abs(x.a)-Math.abs(y.a))||(x.a-y.a))}
+const spStatus=sg=>sg.rot!==sg.def?['ed','Edited']:sg.flag?['chk','Check']:['ok','Straight corridor'];
+function setupSignPlan(){if(!P.signs)P.signs=JSON.parse(JSON.stringify(SIGNS_DEF));
+  let v=spView();if(!v){const tpl=P.views.find(x=>/main/i.test(x.name)&&x.part==='both')||P.views.find(x=>x.part==='both'&&!x.rot);
+    v=tpl?{...JSON.parse(JSON.stringify(tpl))}:{...newView(),part:'both',rot:0,fw:32,fh:24};Object.assign(v,{id:uid(),name:'Sign plan',part:'both',rot:0,private:true,signPlan:true});P.views.push(v)}
+  P.cur=v.id;sel=null;renderAll();changed();toast('Sign plan view ready: WF-01 to WF-21 at their planned angles.')}
+function renderSP(){const box=$('#spSec');if(!box)return;
+  if(!P.signs){$('#spCnt').textContent='';box.innerHTML=`<div class="hint" style="margin-top:0">Plan where the wayfinding signs stand and which way each side faces, then work out and create the views they need.</div><div class="btns"><button class="dark" id="spSetup">Set up sign plan</button></div>`;$('#spSetup').onclick=setupSignPlan;return}
+  const gs=spGroups(),miss=gs.filter(g=>!viewFor(g.p,g.a)),pv=spView();$('#spCnt').textContent=P.signs.length+' signs';
+  const vname=(p,a)=>{const v=viewFor(p,a);return v?`<span class="ok">${esc(v.name)}</span>`:'<span class="miss">missing</span>'};
+  box.innerHTML=`<div class="btns" style="margin-top:0">${pv&&P.cur===pv.id?'':'<button class="dark" id="spOpen">Open sign plan view</button>'}<button id="spAdd">Add sign</button><button id="spCopy">Copy list</button></div>
+    <div class="hint">In the plan view, drag a sign to move it; select it to turn it. Side B is always the back, 180° from Side A. Positive = clockwise.</div>
+    <div class="albl">Views needed: ${gs.length}${miss.length?` · <span style="color:#B00020">${miss.length} missing</span>`:' · all made'}</div>
+    <div class="vneed">${gs.map(g=>`<div><span class="a">${g.p==='nt'?'North Tower':'Conv. Center'} ${fmtA(g.a)}</span><span class="w">${g.faces.map(f=>f.sg.id.slice(3)+f.side).join(', ')}</span>${vname(g.p,g.a)}</div>`).join('')}</div>
+    ${miss.length?`<div class="btns"><button class="dark" id="spMake">Create ${miss.length} missing view${miss.length>1?'s':''}</button></div><div class="hint">New views copy the frame and settings of your nearest-angle sign view; labels start in their automatic places for you to hand-craft. A view at the same angle on another map (Main View at 0°) is copied with its label work, minus the North Tower.</div>`:''}
+    <table class="sptab"><thead><tr><th>Sign</th><th>A</th><th>B</th><th>Status</th></tr></thead><tbody>${P.signs.map(sg=>{const [k,t]=spStatus(sg);return `<tr data-sg="${sg.id}" class="${sel&&sel.type==='sign'&&sel.id===sg.id?'on':''}" title="${esc(sg.name)}"><td><b>${sg.id}</b><div class="s" style="font-size:11.5px;color:var(--text-3)">${esc(sg.name)}</div></td><td class="n">${fmtA(nrmA(sg.rot))}</td><td class="n">${fmtA(nrmA(sg.rot+180))}</td><td><span class="stp ${k}">${t}</span></td></tr>`}).join('')}</tbody></table>`;
+  $('#spOpen')&&($('#spOpen').onclick=()=>{const v=spView();if(v){P.cur=v.id;sel=null;renderAll();changed()}else setupSignPlan()});
+  $('#spAdd').onclick=()=>{const v=spView();if(v&&P.cur!==v.id){P.cur=v.id;renderAll()}setMode('sign');toast('Click the map where the new sign stands.')};
+  $('#spCopy').onclick=async()=>{const txt=['Sign\tName\tSide A\tSide B\tStatus\tView A\tView B',...P.signs.map(sg=>{const a=nrmA(sg.rot),b=nrmA(sg.rot+180),va=viewFor(sg.p,a),vb=viewFor(sg.p,b);return [sg.id,sg.name,fmtA(a),fmtA(b),spStatus(sg)[1],va?va.name:'missing',vb?vb.name:'missing'].join('\t')})].join('\n');
+    try{await navigator.clipboard.writeText(txt);toast('Copied: paste into Excel or Sheets.')}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Copied.')}catch(_){toast('Copy was blocked here.')}t.remove()}};
+  $('#spMake')&&($('#spMake').onclick=makeViews);
+  box.querySelectorAll('[data-sg]').forEach(tr=>tr.onclick=()=>{const v=spView();if(v&&P.cur!==v.id){P.cur=v.id;renderViews()}sel={type:'sign',id:tr.dataset.sg};extraSel.clear();renderSel();frame()})}
+function makeViews(){const miss=spGroups().filter(g=>!viewFor(g.p,g.a));if(!miss.length)return;
+  const sv=P.views.filter(v=>!v.signPlan&&spGroups().some(g=>viewFor(g.p,g.a)===v)); // sign views that exist: the templates
+  const tpls=sv.length?sv:P.views.filter(v=>!v.signPlan&&v.part==='cc');
+  const angD=(a,b)=>{const d=Math.abs(nrmA(a-b));return d};
+  let num=Math.max(0,...P.views.map(v=>{const m=/View #(\d+)/.exec(v.name);return m?+m[1]:0}));
+  const before=P.views.filter(v=>!v.signPlan);
+  const made=[],aSet=new Set(spFaces().filter(f=>f.side==='A').map(f=>f.p+':'+f.a));
+  const done=new Set();
+  for(const g of miss){const key=g.p+':'+g.a;if(done.has(key))continue;
+    const opp=nrmA(g.a+180),oppKey=g.p+':'+opp,oppMiss=miss.find(x=>x.p===g.p&&x.a===opp),oppView=viewFor(g.p,opp);
+    // name as a pair: Side-A angle gets "A"
+    let n,letter;const isA=aSet.has(key)||!aSet.has(oppKey);
+    if(oppView){const m=/View #(\d+)/.exec(oppView.name);n=m?+m[1]:++num}else n=++num;
+    const mk=(gg,L)=>{const same=gg.p==='cc'?before.find(v=>v.part!==gg.p&&Math.abs(nrmA(v.rot)-gg.a)<0.5&&Object.keys(v.lpos||{}).length):null;
+      const tp=tpls.slice().sort((x,y)=>angD(x.rot,gg.a)-angD(y.rot,gg.a))[0]||V();
+      let v;
+      if(same){v=JSON.parse(JSON.stringify(same));v.ntPos=null;v.ntOff={x:0,y:0};v.ntScale=1;v.fw=tp.fw;v.fh=tp.fh;v.zoom=tp.zoom;v.px=0;v.py=0}
+      else{v={...newView(),fw:tp.fw,fh:tp.fh,zoom:tp.zoom,north:tp.north,northPos:tp.northPos,hl:{...JSON.parse(JSON.stringify(tp.hl)),rooms:[]}}}
+      v.id=uid();v.part=gg.p;v.rot=gg.a;v.private=false;delete v.signPlan;
+      v.name=`View #${n} ${L}${gg.p==='nt'?' · North Tower':''}`;P.views.push(v);made.push(v.name+(same?` (from ${same.name})`:` (from ${tp.name})`));done.add(gg.p+':'+gg.a)};
+    if(oppMiss&&!done.has(oppKey)){const first=isA?g:oppMiss,second=isA?oppMiss:g;mk(first,'A');mk(second,'B')}
+    else mk(g,isA?'A':'B')}
+  renderAll();changed();toast(`Created ${made.length} view${made.length>1?'s':''}. Each is ready to hand-craft.`);
+  console.log('created',made)}
+function signAt(id){return (P.signs||[]).find(s=>s.id===id)}
 function renderIcEdit(){const el=$('#icEdit'),k=P.icon,ic=iconOf(k);if(!k||!(ICONS[k]||P.icons[k])){el.innerHTML='';return}
   const builtin=!!ICONS[k],ov=builtin&&P.iconOv&&P.iconOv[k],used=P.markers.filter(m=>m.icon===k).length;
   el.innerHTML=`<div class="icedit"><div class="ichd">${iconSvg(k)}<span>Selected icon</span><span class="s" style="margin-left:auto;font-weight:500;color:var(--text-3);font-size:12px">${used} on the map</span></div>
@@ -1478,6 +1581,27 @@ function renderSel0(){
     $('#sAnc')&&($('#sAnc').onclick=()=>{delete v.apos[sel.id];renderSel();changed()});
     $('#sHideV').onclick=()=>{hideItem(sel);sel=null;renderSel();changed();toast('Hidden in every view. Undo, or Show it again from Layers › Hidden.')};
     $('#sDel').onclick=deleteSel;
+  }else if(sel.type==='sign'){
+    const sg=signAt(sel.id);if(!sg){sel=null;return renderSel0()}
+    $('#selCnt').textContent='Sign '+sg.id;const a=nrmA(sg.rot),b=nrmA(sg.rot+180),va=viewFor(sg.p,a),vb=viewFor(sg.p,b),[k,t]=spStatus(sg);
+    box.innerHTML=`<div style="display:flex;gap:8px;align-items:baseline"><b style="font-size:15px">${sg.id}</b><span class="stp ${k}">${t}</span></div>
+      <label for="sgName">Name</label><input type="text" id="sgName" value="${esc(sg.name)}">
+      <div class="row"><div><label for="sgRot">Side A (°)</label><input type="number" id="sgRot" step="1" value="${a}"></div><div><label>Side B</label><div style="font-weight:700;padding:8px 2px">${fmtA(b)}</div></div></div>
+      <div class="rotbtns">${[-45,-15,-1].map(d=>`<button data-rd="${d}">${d}</button>`).join('')}${[1,15,45].map(d=>`<button data-rd="${d}">+${d}</button>`).join('')}<button data-rd="180">Swap A/B</button><button id="sgReset" ${sg.rot===sg.def?'disabled':''}>Plan angle (${fmtA(sg.def)})</button></div>
+      <div class="hint">Keys: R turns the sign 45° clockwise, Shift+R back. Positive = clockwise.</div>
+      <div class="vneed" style="margin-top:10px"><div><span class="a">Side A ${fmtA(a)}</span><span class="w">${va?`<a href="#" data-goto="${va.id}">${esc(va.name)}</a>`:'<span class="miss">no view yet</span>'}</span></div><div><span class="a">Side B ${fmtA(b)}</span><span class="w">${vb?`<a href="#" data-goto="${vb.id}">${esc(vb.name)}</a>`:'<span class="miss">no view yet</span>'}</span></div></div>
+      <div class="row"><div><label for="sgPart">Map on this sign</label><select id="sgPart"><option value="cc">Convention Center</option><option value="nt">North Tower</option></select></div><div></div></div>
+      ${sg.note?`<div class="hint">${esc(sg.note)}</div>`:''}
+      <div class="btns"><button id="sgDel">Delete sign</button></div>`;
+    $('#sgPart').value=sg.p;
+    const setRot=r=>{sg.rot=nrmA(r);changed();renderSel();renderSP()};
+    $('#sgName').oninput=e=>{sg.name=e.target.value;changed()};$('#sgName').onchange=()=>renderSP();
+    $('#sgRot').onchange=e=>{const n=parseFloat(e.target.value);if(!isNaN(n))setRot(n)};
+    box.querySelectorAll('[data-rd]').forEach(bt=>bt.onclick=()=>setRot(sg.rot+ +bt.dataset.rd));
+    $('#sgReset').onclick=()=>setRot(sg.def);
+    $('#sgPart').onchange=e=>{const G=scene.G,c=mApply(G.mOf(sg.p),sg.x,sg.y),q=mApply(G.iOf(e.target.value),c[0],c[1]);sg.p=e.target.value;sg.x=q[0];sg.y=q[1];changed();renderSel();renderSP()};
+    box.querySelectorAll('[data-goto]').forEach(l=>l.onclick=ev=>{ev.preventDefault();P.cur=l.dataset.goto;sel=null;renderAll();changed()});
+    $('#sgDel').onclick=deleteSel;
   }else if(sel.type==='marker'){
     const m=P.markers.find(x=>x.id===sel.id);if(!m){sel=null;return renderSel0()}
     $('#selCnt').textContent='Marker';
@@ -1603,8 +1727,9 @@ function deleteSel(){if(!sel)return;
   for(const it of allSel()){
     if(it.type==='marker')P.markers=P.markers.filter(x=>x.id!==it.id);
     else if(it.type==='label'){if(LAB[it.id])P.labels[it.id]={...(P.labels[it.id]||{}),hidden:true};else{P.addLabels=P.addLabels.filter(a=>a.id!==it.id);delete P.labels[it.id]}}
-    else if(it.type==='el')P.els[it.id]={...(P.els[it.id]||{}),hidden:true};}
-  sel=null;renderSel();changed();toast('Deleted. Undo (Ctrl+Z) or the Hidden list in Layers brings it back.')}
+    else if(it.type==='el')P.els[it.id]={...(P.els[it.id]||{}),hidden:true};
+    else if(it.type==='sign')P.signs=(P.signs||[]).filter(x=>x.id!==it.id);}
+  sel=null;renderSel();renderSP();changed();toast('Deleted. Undo (Ctrl+Z) or the Hidden list in Layers brings it back.')}
 function renderHidden(){
   const v=V(),rows=[];
   for(const k in P.labels)if(P.labels[k].hidden){const b=LAB[k]||P.addLabels.find(a=>a.id===k);if(b)rows.push({k:'lab',id:k,t:(P.labels[k].text||b.text).replace(/[\n|]/g,' '),s:'Label'})}
@@ -1655,7 +1780,8 @@ function segGrab(L,li){const ld=L.leader;if(li+1>=ld.length-1)return null;
 // move a label or marker by a print-space offset
 function moveItem(it,dx,dy){const v=V();
   if(it.type==='label'){const L=scene.labels.find(x=>x.id===it.id);if(L){const q=toMapL(L.p,[L.cx+dx,L.cy+dy]);v.lpos[it.id]={x:q[0],y:q[1]};if(L.leader&&!(v.apos||{})[it.id]){v.apos=v.apos||{};const a=toMapL(L.p,L.leader[0]);v.apos[it.id]={x:a[0],y:a[1]}}}}
-  else if(it.type==='marker'){const m=P.markers.find(x=>x.id===it.id),iv=scene.G.inv;if(m){m.x+=iv[0]*dx+iv[2]*dy;m.y+=iv[1]*dx+iv[3]*dy}}}
+  else if(it.type==='marker'){const m=P.markers.find(x=>x.id===it.id),iv=scene.G.inv;if(m){m.x+=iv[0]*dx+iv[2]*dy;m.y+=iv[1]*dx+iv[3]*dy}}
+  else if(it.type==='sign'){const sg=signAt(it.id),iv=scene.G.iOf(sg&&sg.p);if(sg){sg.x+=iv[0]*dx+iv[2]*dy;sg.y+=iv[1]*dx+iv[3]*dy}}}
 function itemBox(it){if(it.type==='label'){const L=scene.labels.find(x=>x.id===it.id);return L?visBox(L):null}
   if(it.type==='marker'){const m=scene.markers.find(x=>x.id===it.id);return m?{x0:m.px-(m.hw||m.s/2),y0:m.py-m.s/2,x1:m.px+(m.hw||m.s/2),y1:m.py+m.s/2}:null}return null}
 // align and space selected labels and markers
@@ -1696,6 +1822,12 @@ cv.addEventListener('pointerdown',e=>{
   const vbw=()=>cv.viewBox.baseVal.width/cv.getBoundingClientRect().width;
   if(mode==='hand'||spaceDown){drag={k:'cpan',p0:[e.clientX,e.clientY],c0:[cv.viewBox.baseVal.x+cv.viewBox.baseVal.width/2,cv.viewBox.baseVal.y+cv.viewBox.baseVal.height/2],moved:false,scale:vbw(),sel:true};if(cz.z<=1.001)toast('Zoom in first (+, or scroll) to pan around the canvas.');return}
   if(anc){const L=scene.labels.find(x=>x.id===anc.dataset.anchor);drag={k:'anchor',id:anc.dataset.anchor,lp:L&&L.p,moved:false};return}
+  const sgnH=e.target.closest('[data-sign]');
+  if(sgnH&&(mode==='select')){const id=sgnH.dataset.sign,sg=signAt(id);if(sg){sel={type:'sign',id};extraSel.clear();renderSel();renderSP();
+      const c=mApply(scene.G.mOf(sg.p),sg.x,sg.y);drag={k:'sign',id,p0:p,c0:c,moved:false};frame();return}}
+  if(mode==='sign'){const hm2=hitMap(p),n=Math.max(0,...(P.signs||[]).map(s=>+s.id.slice(3)||0))+1,id='WF-'+String(n).padStart(2,'0');
+    P.signs=P.signs||[];P.signs.push({id,name:'New sign',x:hm2.mp[0],y:hm2.mp[1],p:hm2.part==='nt'?'nt':'cc',rot:0,def:0,flag:0,note:''});
+    sel={type:'sign',id};setMode('select');renderSel();renderSP();changed();return}
   const sgH=e.target.closest('[data-seg]'),vH=e.target.closest('[data-vli]');
   if(bnd||addb||sgH||vH){const L=scene.labels.find(x=>x.id===(bnd||addb||sgH||vH).dataset.lid);if(L&&L.leader){const ld=L.leader;
       if(sgH){const li=+sgH.dataset.seg,g=segGrab(L,li);if(!g){toast('That run goes into the label. Move the label, or pick a side in Trace.');return}
@@ -1756,6 +1888,7 @@ cv.addEventListener('pointermove',e=>{
   if(drag.k==='cpan'){const dx=(e.clientX-drag.p0[0])*drag.scale,dy=(e.clientY-drag.p0[1])*drag.scale;if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;if(cz.z>1){cz.cx=drag.c0[0]-dx;cz.cy=drag.c0[1]-dy;frame()}return}
   if(drag.k==='nt'){const q=svgPt(e),dx=q[0]-drag.p0[0],dy=q[1]-drag.p0[1];if(!drag.moved&&Math.hypot(dx,dy)<2)return;drag.moved=true;const iv=scene.G.inv;
     v.ntPos={x:drag.o0[0]+dx,y:drag.o0[1]+dy};v.ntOff={x:0,y:0};frame();return}
+  if(drag.k==='sign'){const q=svgPt(e),dx=q[0]-drag.p0[0],dy=q[1]-drag.p0[1];if(!drag.moved&&Math.hypot(dx,dy)<1.5)return;drag.moved=true;const sg=signAt(drag.id);if(sg){const m=mApply(scene.G.iOf(sg.p),drag.c0[0]+dx,drag.c0[1]+dy);sg.x=m[0];sg.y=m[1]}frame();return}
   if(drag.k==='pts'){const q=svgPt(e),dx=q[0]-drag.p0[0],dy=q[1]-drag.p0[1];if(!drag.moved&&Math.hypot(dx,dy)<1)return;drag.moved=true;
     for(const it of drag.items){const L=scene.labels.find(x=>x.id===it.lid);if(L)setPt(L,it.i,[it.p0[0]+dx,it.p0[1]+dy])}frame();return}
   if(drag.k==='seg'){const q=svgPt(e),dx=q[0]-drag.p0[0],dy=q[1]-drag.p0[1];if(!drag.moved&&Math.hypot(dx,dy)<1)return;drag.moved=true;const g0=drag.items[0],d=dx*g0.n[0]+dy*g0.n[1];
@@ -1809,6 +1942,7 @@ addEventListener('keydown',e=>{
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(arrows[e.key]&&selPts.size&&scene){e.preventDefault();const st=(e.shiftKey?10:1)*Math.max(1,scene.W/1440),[ux,uy]=arrows[e.key];nudgePts(ux*st,uy*st);return}
   if((e.key==='Delete'||e.key==='Backspace')&&selPts.size){e.preventDefault();delPts();return}
+  if((e.key==='r'||e.key==='R')&&sel&&sel.type==='sign'){e.preventDefault();const sg=signAt(sel.id);if(sg){sg.rot=nrmA(sg.rot+(e.shiftKey?45:-45));changed();renderSel();renderSP()}return}
   if((e.key==='p'||e.key==='P')&&selPts.size){e.preventDefault();pinPts('toggle');return}
   if(arrows[e.key]&&sel&&scene&&allSel().some(x=>x.type!=='el')){e.preventDefault();const v=V(),st=(e.shiftKey?10:1)*Math.max(1,scene.W/1440),[ux,uy]=arrows[e.key],dx=ux*st,dy=uy*st,iv=scene.G.inv;
     for(const it of allSel()){
@@ -1852,7 +1986,7 @@ $('#btnZip').onclick=async()=>{await fontsReady;busy(true,'Building every view�
 for(const k of ['outline','bg','frame']){const el=$('#x'+k[0].toUpperCase()+k.slice(1));el.checked=!!P.exp[k];el.onchange=()=>{P.exp[k]=el.checked;persist()}}
 $('#btnResetAll').onclick=async()=>{if(!await ask('Start over? Every view, marker and edit in this browser will be cleared. Save a project file first if you may need it.','Start over'))return;P=defaults();fillDefaults();sel=null;renderAll();changed()};
 
-function renderAll(){renderViews();renderLayers();renderText();renderPal();renderSel();renderHidden();undoBtns()}
+function renderAll(){renderSP();renderViews();renderLayers();renderText();renderPal();renderSel();renderHidden();undoBtns()}
 renderAll();setMode('select');
 fontsReady.then(()=>{wCache.clear();frame()});
 window.__wf={ELBY,get P(){return P},buildScene,sceneSVG,scenePDF,V,fontsReady,setRot,renderAll,get scene(){return scene}};
