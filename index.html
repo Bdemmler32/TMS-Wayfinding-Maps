@@ -175,6 +175,8 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
 .vcard .vh{display:flex;align-items:baseline;gap:8px}.vcard .vn{font-weight:700;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcard.miss .vn{color:#B00020}
 .vcard .ang{font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums;background:#231F20;color:#fff;border-radius:99px;padding:1px 8px}
 .vcard .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.vcard .chips span{font-size:11.5px;font-weight:600;background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums}
+.scopebar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 0 2px;font-size:12.5px;font-weight:600}.scopebar .seg button{font-size:12px;padding:4px 8px}
+.tstyle input.vov{border-color:#FF2D95;box-shadow:0 0 0 1px #FF2D95;background:#FFF5FA}
 .vstat{bottom:20px!important;position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.78);color:#fff;font-size:12.5px;border-radius:var(--r-md);padding:5px 10px;pointer-events:none}
 .vhelp{position:absolute;right:12px;bottom:12px;background:#fff;border:1px solid var(--border);color:var(--text-2);font-size:12.5px;border-radius:var(--r-md);padding:6px 10px;pointer-events:none;max-width:min(420px,60%)}
 .busy{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000;color:#fff;font-size:13.5px;border-radius:var(--r-md);padding:8px 14px;display:flex;gap:10px;align-items:center}
@@ -247,6 +249,8 @@ input[type=color]{width:34px;height:28px;padding:1px 2px;border:1px solid var(--
     <summary><span class="num">5</span>Labels</summary>
     <div class="sec">
       <div class="hint" style="margin-top:0">Sizes are in points at the printed size. Labels always sit level, wrap, and move out of rooms that are too small, connected by a trace line.</div>
+      <div class="scopebar"><span>Size changes apply to</span><div class="seg" id="szScope"><button data-s="all">All views</button><button data-s="view">This view only</button></div></div>
+      <div class="hint" id="szNote"></div>
       <div id="tstyles"></div>
       <div class="sub-h">Trace lines</div>
       <div class="lyr"><span class="nm">Colour and width (pt)</span><input type="color" id="ldColor"><input type="number" id="ldW" min="0.25" max="6" step="0.25"></div>
@@ -563,7 +567,7 @@ const DEF_LAYERS=()=>({ntbox:{show:true,stroke:'#231F20',w:1.5},walkable:{show:t
 const CLS={heading:'Area headings',room:'Room names',place:'Other places',service:'Service labels',marker:'Marker captions'};
 const DEF_TEXT=()=>{const B={bx:false,bxFill:'#FFFFFF',bxStroke:'#231F20',bxW:1,bxR:3};const t=({heading:{show:true,font:'bebas',size:30,color:'#231F20'},room:{show:true,font:'bebas',size:22,color:'#231F20'},place:{show:true,font:'sspsb',size:13,color:'#231F20'},service:{show:false,font:'sspit',size:10,color:'#555555'},marker:{show:true,font:'bebas',size:18,color:'#E8112D'}});for(const k in t)Object.assign(t[k],B,{...t[k]});return t};
 const PRESETS=[['custom','Custom size'],['20x22','Meterboard map panel · 20 × 22 in'],['32x24','Full width · 32 × 24 in'],['32x50','Whole usable area · 32 × 50 in'],['24x24','Square · 24 × 24 in'],['16x20','Upper-level inset · 16 × 20 in'],['11x17','Tabloid · 11 × 17 in']];
-function newView(name){return {id:uid(),name:name||'View '+(P?P.views.length+1:1),part:'cc',fw:20,fh:22,rot:0,zoom:1,px:0,py:0,north:false,northPos:'tr',lpos:{},apos:{},lroute:{},ntOff:{x:0,y:0},ntPos:null,ntScale:1,lhide:{},hl:{rooms:[],fade:0.6,outline:true,color:'#E8112D',w:3,crop:false,hideLabels:false}}}
+function newView(name){return {id:uid(),name:name||'View '+(P?P.views.length+1:1),part:'cc',fw:20,fh:22,rot:0,zoom:1,px:0,py:0,north:false,northPos:'tr',lpos:{},apos:{},lroute:{},vsize:{styles:{},labels:{}},ntOff:{x:0,y:0},ntPos:null,ntScale:1,lhide:{},hl:{rooms:[],fade:0.6,outline:true,color:'#E8112D',w:3,crop:false,hideLabels:false}}}
 function defaults(){
   const v=newView('Overview');
   return {v:1,layers:DEF_LAYERS(),text:DEF_TEXT(),leader:{color:'#231F20',w:1.25,dot:3.5},minScale:0.8,match:'group',mkSize:30,tmk:{text:'WF-01',auto:true,shape:'circle',fill:'#E8112D',tcolor:'#FFFFFF',stroke:'#FFFFFF',sw:0,size:30},northOff:0,
@@ -579,6 +583,7 @@ function fillDefaults(){const d=defaults();for(const k in d)if(P[k]==null)P[k]=d
   for(const v of P.views){for(const id in (v.lhide||{}))P.labels[id]={...(P.labels[id]||{}),hidden:true};v.lhide={}}
   for(const k in P.icons)for(const s of P.icons[k].shapes)s.segs=parsePath(s.d);
   P.iconOv=P.iconOv||{};
+  for(const v of P.views){v.vsize=v.vsize||{};v.vsize.styles=v.vsize.styles||{};v.vsize.labels=v.vsize.labels||{}}
   if(P.signs)for(const sg of P.signs)if(sg.sides==null)sg.sides=sg.id==='WF-14'||sg.id==='WF-16'?'A':'both';for(const k in P.iconOv)for(const s of (P.iconOv[k].shapes||[]))s.segs=parsePath(s.d);
   if(!P.views.find(v=>v.id===P.cur))P.cur=P.views[0].id}
 fillDefaults();
@@ -632,7 +637,9 @@ function gatherLabels(v,hl){
       if(!inHl){if(v.hl.hideLabels)return;faded=true}}
     const text=String(o.text??b.text).replace(/\r/g,'').trim();if(!text)return;
     const on=o.bx!=null?o.bx:st.bx,cont=on?{fill:o.bxFill||st.bxFill||'#FFFFFF',stroke:o.bxStroke||st.bxStroke||'#231F20',w:o.bxW!=null?+o.bxW:(st.bxW!=null?+st.bxW:1),r:o.bxR!=null?+o.bxR:(st.bxR!=null?+st.bxR:3),pad:o.bxPad!=null?o.bxPad:null}:null;
-    out.push({id:b.id,p:b.p,cont,talign:o.talign||null,text,cls,fk:st.font,size:o.size||st.size,ownSize:!!o.size,color:o.color||st.color,room,poly:b.poly||null,x:b.x,y:b.y,faded,added:isAdd,grp:room?(GROUP_OF[room.id]||null):(b.group||null)});
+    // sizes: the project's, unless this view has its own (a style size scales that style's labels; a label size is exact)
+    const vs=v.vsize||{},vst=(vs.styles||{})[cls],vl=(vs.labels||{})[b.id],base=o.size||st.size,size=vl!=null?+vl:vst!=null?base*(+vst)/st.size:base;
+    out.push({id:b.id,p:b.p,cont,talign:o.talign||null,text,cls,fk:st.font,size,ownSize:!!o.size||vl!=null,color:o.color||st.color,room,poly:b.poly||null,x:b.x,y:b.y,faded,added:isAdd,grp:room?(GROUP_OF[room.id]||null):(b.group||null)});
   };
   for(const b of BASE.labels)push(b,P.labels[b.id]||{},false);
   for(const a of P.addLabels){if(a.view&&a.view!==v.id)continue;push(a,P.labels[a.id]||{},true)}
@@ -1356,17 +1363,29 @@ $('#btnResetColors').onclick=()=>{const d=DEF_LAYERS();for(const k in d){const s
 $('#btnShowHidden').onclick=()=>{for(const m of P.markers)delete m.hidden;for(const k in P.layers)P.layers[k].show=P.layers[k].show||k!=='pictos_orig';let n=0;for(const k in P.els)if(P.els[k].hidden){delete P.els[k].hidden;n++}for(const k in P.labels)if(P.labels[k].hidden){delete P.labels[k].hidden;n++}const v=V();n+=Object.keys(v.lhide).length;v.lhide={};toast(n?`Restored ${n} hidden item${n>1?'s':''}.`:'Nothing was hidden.');changed();renderSel()};
 
 /* ---------------- sidebar: text styles ---------------- */
+const viewScope=()=>P.sizeScope==='view';
+// the size a style or label is drawn at in a view
+function styleSize(v,k){const x=(v.vsize&&v.vsize.styles||{})[k];return x!=null?+x:P.text[k].size}
+function labelSize(v,id,cls){const o=P.labels[id]||{},vs=v.vsize||{},vl=(vs.labels||{})[id],vst=(vs.styles||{})[cls],base=o.size||P.text[cls].size;return vl!=null?+vl:vst!=null?base*(+vst)/P.text[cls].size:base}
+function renderSzScope(){const v=V(),vs=v.vsize||{styles:{},labels:{}},ks=Object.keys(vs.styles||{}),nl=Object.keys(vs.labels||{}).length;
+  $$('#szScope button').forEach(b=>b.classList.toggle('on',(P.sizeScope||'all')===b.dataset.s));
+  $('#szNote').innerHTML=(ks.length||nl?`<b>${esc(v.name)}</b> has its own sizes${ks.length?' for '+ks.map(k=>esc(CLS[k])).join(', '):''}${nl?`${ks.length?' and ':' for '}${nl} label${nl>1?'s':''}`:''}. <button class="sm" id="szClear">Use project sizes here</button>`:'')+
+    (viewScope()?`<div style="margin-top:4px">Size edits now change <b>${esc(v.name)}</b> only. Pink boxes are this view's own sizes.</div>`:'');
+  $('#szClear')&&($('#szClear').onclick=()=>{v.vsize={styles:{},labels:{}};renderText();renderSel();changed()})}
+$('#szScope').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;P.sizeScope=b.dataset.s;renderText();renderSel();persist()};
 function renderText(){
   const fo=Object.entries(FONTS).map(([k,f])=>`<option value="${k}">${esc(f.label)}</option>`).join('');
   $('#tstyles').innerHTML=Object.keys(CLS).map(k=>{const t=P.text[k];return `<div class="tstyle" data-k="${k}"><div class="hd"><input type="checkbox" data-f="show" ${t.show?'checked':''} aria-label="Show ${esc(CLS[k])}">${esc(CLS[k])}<span class="s">${BASE.labels.filter(l=>l.cls===k).length||''}</span></div>
     <div class="hint" id="tsi-${k}" style="margin-top:2px"></div>
-    <div class="g"><select data-f="font" aria-label="Font">${fo}</select><input type="number" data-f="size" min="4" max="200" step="0.5" value="${t.size}" title="Size (pt)"><input type="color" data-f="color" value="${t.color}" aria-label="Colour"></div>
+    <div class="g"><select data-f="font" aria-label="Font">${fo}</select><input type="number" data-f="size" min="4" max="200" step="0.5" value="${viewScope()?styleSize(V(),k):t.size}" title="Size (pt)" class="${viewScope()&&(V().vsize.styles||{})[k]!=null?'vov':''}"><input type="color" data-f="color" value="${t.color}" aria-label="Colour"></div>
     <div class="g bxg"><label class="check" style="font-size:12.5px"><input type="checkbox" data-f="bx" ${t.bx?'checked':''}> Box</label><input type="color" data-f="bxFill" value="${t.bxFill||'#FFFFFF'}" title="Box fill" aria-label="Box fill"><input type="color" data-f="bxStroke" value="${t.bxStroke||'#231F20'}" title="Box line" aria-label="Box line"><input type="number" data-f="bxW" min="0" max="12" step="0.25" value="${t.bxW??1}" title="Box line width (pt)"><input type="number" data-f="bxR" min="0" max="60" step="0.5" value="${t.bxR??3}" title="Box corner radius (pt)"></div></div>`}).join('');
   $$('#tstyles .tstyle').forEach(el=>el.querySelector('select').value=P.text[el.dataset.k].font);
+  renderSzScope();
   $('#ldColor').value=P.leader.color;$('#ldW').value=P.leader.w;$('#ldDot').value=P.leader.dot;
   $('#matchSel').value=P.match||'group';$('#snapChk').checked=P.snap!==false;$('#minScale').value=P.minScale;$('#minScalev').textContent=Math.round(P.minScale*100)+'%';
 }
 $('#tstyles').oninput=e=>{const box=e.target.closest('.tstyle');if(!box)return;const t=P.text[box.dataset.k],f=e.target.dataset.f;
+  if(f==='size'&&viewScope()){const v=V();v.vsize.styles[box.dataset.k]=clamp(+e.target.value||styleSize(v,box.dataset.k),4,200);e.target.classList.add('vov');changed();renderSzScope();return}
   t[f]=f==='show'||f==='bx'?e.target.checked:f==='size'?clamp(+e.target.value||t.size,4,200):f==='bxW'||f==='bxR'?Math.max(0,+e.target.value||0):e.target.value;changed();if(f==='bx'&&sel)renderSel()};
 $('#ldColor').oninput=()=>{P.leader.color=$('#ldColor').value;changed()};
 $('#ldW').oninput=()=>{P.leader.w=clamp(+$('#ldW').value||1,0.25,6);changed()};
@@ -1568,11 +1587,11 @@ function renderSel0(){
     const b=LAB[sel.id]||P.addLabels.find(a=>a.id===sel.id);if(!b){sel=null;return renderSel0()}
     const o=P.labels[sel.id]||{},cls=o.cls||b.cls;
     $('#selCnt').textContent='Label';
-    const curSize=o.size||P.text[cls].size;
+    const curSize=Math.round(labelSize(v,sel.id,cls)*100)/100;
     const upd=(k,val)=>{P.labels[sel.id]={...(P.labels[sel.id]||{}),[k]:val};if(val===undefined)delete P.labels[sel.id][k];changed()};
     box.innerHTML=`<label for="sText" style="margin-top:0">Text <span class="val">Enter adds a line break</span></label><textarea id="sText" rows="2">${esc(String(o.text??b.text).replace(/\|/g,'\n'))}</textarea>
       <div class="row"><div><label for="sCls">Style</label><select id="sCls">${Object.keys(CLS).filter(k=>k!=='marker').map(k=>`<option value="${k}" ${k===cls?'selected':''}>${esc(CLS[k])}</option>`).join('')}</select></div><div><label for="sSize">Size (pt) <span class="val" id="sAct"></span></label><input type="number" id="sSize" min="4" max="200" step="0.5" value="${curSize}"></div></div>
-      <label class="check" style="margin-top:8px"><input type="checkbox" id="sAll" ${o.size?'':'checked'}> Size applies to every “${esc(CLS[cls])}” label</label>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="sAll" ${(viewScope()?(v.vsize.labels||{})[sel.id]!=null:o.size)?'':'checked'}> Size applies to every “${esc(CLS[cls])}” label${viewScope()?` <b style="color:#FF2D95">in ${esc(v.name)} only</b>`:' in every view'}</label>
       <div class="hint" id="sShown"></div>
       ${b.room?`<div class="hint">Belongs to ${esc(roomName(b.room))}. It sits in the room when it fits; otherwise it moves outside the map with a trace.</div>`:''}
       <div class="row"><div><label for="sTal">Lines</label><select id="sTal"><option value="">Auto</option><option value="start">Left</option><option value="middle">Centre</option><option value="end">Right</option></select></div><div></div></div>
@@ -1607,9 +1626,10 @@ function renderSel0(){
     $('#sText').oninput=e=>upd('text',e.target.value);
     $('#sCls').onchange=e=>{upd('cls',e.target.value);renderSel()};
     const applySize=()=>{const val=clamp(+$('#sSize').value||curSize,4,200);
+      if(viewScope()){if($('#sAll').checked){v.vsize.styles[cls]=val;delete v.vsize.labels[sel.id]}else v.vsize.labels[sel.id]=val;renderText();changed();return}
       if($('#sAll').checked){P.text[cls].size=val;if(P.labels[sel.id])delete P.labels[sel.id].size;renderText();changed()}else upd('size',val)};
     $('#sSize').oninput=applySize;
-    $('#sAll').onchange=()=>{if($('#sAll').checked){if(P.labels[sel.id])delete P.labels[sel.id].size;changed()}else upd('size',clamp(+$('#sSize').value||curSize,4,200))};
+    $('#sAll').onchange=()=>{if(viewScope()){applySize();return}if($('#sAll').checked){if(P.labels[sel.id])delete P.labels[sel.id].size;changed()}else upd('size',clamp(+$('#sSize').value||curSize,4,200))};
     $('#sAuto')&&($('#sAuto').onclick=()=>{delete v.lpos[sel.id];if(v.lroute)delete v.lroute[sel.id];if(v.apos)delete v.apos[sel.id];renderSel();changed()});
     $('#sAnc')&&($('#sAnc').onclick=()=>{delete v.apos[sel.id];renderSel();changed()});
     $('#sHideV').onclick=()=>{hideItem(sel);sel=null;renderSel();changed();toast('Hidden in every view. Undo, or Show it again from Layers › Hidden.')};
@@ -1696,7 +1716,7 @@ function renderMulti(box,v){
     <div class="row" style="align-items:end"><div><label for="alGap" style="margin-top:0">Gap between (pt)</label><input type="number" id="alGap" min="0" step="1" placeholder="Even" value="${esc(P.alGap??'')}"></div>
       <div class="seg albar"><button data-al="v" title="Stack top to bottom with this gap">↕ Down</button><button data-al="h" title="Line up left to right with this gap">↔ Across</button></div></div>
     <div class="hint">Leave the gap empty to keep the first and last where they are and space the rest evenly between them. 72 pt = 1 in.</div>`;
-  if(labs.length){const cls=same(labs.map(clsOf)),size=same(labs.map(x=>O(x.id).size||P.text[clsOf(x)].size)),tal=same(labs.map(x=>O(x.id).talign||'')),
+  if(labs.length){const cls=same(labs.map(clsOf)),size=same(labs.map(x=>Math.round(labelSize(v,x.id,clsOf(x))*100)/100)),tal=same(labs.map(x=>O(x.id).talign||'')),
       bx=same(labs.map(x=>O(x.id).bx==null?'':O(x.id).bx?'1':'0')),side=same(labs.map(x=>((v.lroute||{})[x.id]||{}).side||'auto')),
       anyBx=labs.some(x=>eff(x,'bx',false)),nb=labs.filter(x=>((v.lroute||{})[x.id]||{}).pts?.length).length,nr=labs.filter(x=>(v.lroute||{})[x.id]||(v.apos||{})[x.id]).length,np=labs.filter(x=>v.lpos[x.id]).length;
     h+=`<div class="subhd">Labels (${labs.length})</div>
@@ -1729,8 +1749,8 @@ function renderMulti(box,v){
   on('alGap','input',e=>{P.alGap=e.target.value;persist()});
   box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>arrange(b.dataset.al,q('alGap').value));
   on('xCls','change',e=>{if(e.target.value!=='__mix'){setL('cls',e.target.value);renderSel()}});
-  on('xSize','change',e=>{const n=+e.target.value;if(n)setL('size',clamp(n,4,200))});
-  on('xSizeReset','click',()=>{setL('size',undefined);renderSel()});
+  on('xSize','change',e=>{const n=+e.target.value;if(!n)return;if(viewScope()){for(const x of labs)v.vsize.labels[x.id]=clamp(n,4,200);changed()}else setL('size',clamp(n,4,200))});
+  on('xSizeReset','click',()=>{if(viewScope()){for(const x of labs)delete v.vsize.labels[x.id];changed()}else setL('size',undefined);renderSel()});
   on('xTal','change',e=>{if(e.target.value!=='__mix')setL('talign',e.target.value||undefined)});
   box.querySelectorAll('#xSide [data-sd]').forEach(b=>b.onclick=()=>{for(const x of labs){const L=scene.labels.find(l=>l.id===x.id);if(L)pinLabel(L).side=b.dataset.sd}changed();renderSel()});
   on('xPin','click',()=>pinPts('pin'));on('xUnpin','click',()=>pinPts('unpin'));
