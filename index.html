@@ -1230,6 +1230,8 @@ function draw(){
   if(cz.z>1){cz.cx=cx;cz.cy=cy}
   const vb=`${n2(cx-w/2)} ${n2(cy-hh/2)} ${n2(w)} ${n2(hh)}`;
   let extra='';
+  if(drag&&drag.k==='marq'&&drag.moved){const a=drag.p0,b=drag.p1,sw=Math.max(scene.W,scene.H)/(1400*cz.z);
+    extra+=`<rect x="${n2(Math.min(a[0],b[0]))}" y="${n2(Math.min(a[1],b[1]))}" width="${n2(Math.abs(b[0]-a[0]))}" height="${n2(Math.abs(b[1]-a[1]))}" fill="#FF2D95" fill-opacity="0.06" stroke="#FF2D95" stroke-width="${n2(sw)}" stroke-dasharray="${n2(sw*5)} ${n2(sw*3)}" pointer-events="none"/>`}
   if(drag&&drag.guides){const g=drag.guides,b=baseVB(),sw=Math.max(scene.W,scene.H)/(1400*cz.z),PK='#FF2D95';
     const hiL=src=>{if(!src)return '';let r;if(src.k==='l'){const L=scene.labels.find(q=>q.id===src.id);if(L)r=visBox(L)}else{const m=scene.markers.find(q=>q.id===src.id);if(m)r={x0:m.px-m.s/2,y0:m.py-m.s/2,x1:m.px+m.s/2,y1:m.py+m.s/2}}
       return r?`<rect x="${n2(r.x0)}" y="${n2(r.y0)}" width="${n2(r.x1-r.x0)}" height="${n2(r.y1-r.y0)}" fill="${PK}" fill-opacity="0.12" stroke="${PK}" stroke-width="${n2(sw*1.5)}" pointer-events="none"/>`:''};
@@ -1751,6 +1753,27 @@ function renderMulti(box,v){
   q('mHideV').onclick=()=>{for(const x of allSel())hideItem(x);sel=null;renderSel();changed();toast('Hidden in every view. Undo, or Show it again from Layers › Hidden.')};
   q('mDelAll').onclick=deleteSel;q('mClear').onclick=()=>{sel=null;renderSel();frame()};
 }
+function endMarquee(d){
+  if(!d.moved){if(d.click){const h=d.click;
+      if(d.add){if(isSel(h.type,h.id)){if(sel&&sel.type===h.type&&sel.id===h.id){const rest=[...extraSel];sel=null;if(rest.length){const k=rest.pop(),i=k.indexOf(':');extraSel.delete(k);sel={type:k.slice(0,i),id:k.slice(i+1)}}}else extraSel.delete(h.type+':'+h.id)}else{if(sel)extraSel.add(sel.type+':'+sel.id);sel=h}}
+      else{sel=h;extraSel.clear();$('#selBox').open=true}}
+    else if(!d.add){sel=null;extraSel.clear();selPts.clear()}
+    renderSel();frame();return}
+  const R={x0:Math.min(d.p0[0],d.p1[0]),y0:Math.min(d.p0[1],d.p1[1]),x1:Math.max(d.p0[0],d.p1[0]),y1:Math.max(d.p0[1],d.p1[1])};
+  const inR=q=>q[0]>=R.x0&&q[0]<=R.x1&&q[1]>=R.y0&&q[1]<=R.y1,hits=b=>b&&b.x1>=R.x0&&b.x0<=R.x1&&b.y1>=R.y0&&b.y0<=R.y1;
+  // points on the traces of the labels already selected come first
+  const keys=[];
+  for(const it of allSel()){if(it.type!=='label')continue;const L=scene.labels.find(x=>x.id===it.id);if(!L||!L.leader)continue;let got=false;
+    for(let li=1;li+1<L.leader.length;li++){const pi=ptIdx(L,li);if(pi>=0&&inR(L.leader[li])){keys.push(L.id+':'+pi);got=true}}
+    if(got)editRoute(L)}
+  if(keys.length){if(!d.add)selPts.clear();for(const k of keys)selPts.add(k);frame();toast(`${selPts.size} trace point${selPts.size>1?'s':''} selected. Drag one to move them all, arrows nudge, P pins, Delete removes.`);return}
+  const found=[];
+  for(const L of scene.labels){if(L.mid)continue;if(hits(visBox(L)))found.push({type:'label',id:L.id})}
+  for(const m of scene.markers)if(hits(itemBox({type:'marker',id:m.id})))found.push({type:'marker',id:m.id});
+  if(scene.signs)for(const sg of scene.signs)if(hits(sg.g.box))found.push({type:'sign',id:sg.id});
+  if(!d.add){sel=null;extraSel.clear();selPts.clear()}
+  for(const it of found){if(isSel(it.type,it.id))continue;if(!sel)sel=it;else extraSel.add(it.type+':'+it.id)}
+  renderSel();renderSP();frame()}
 function hideItem(it){if(!it)return;
   if(it.type==='label')P.labels[it.id]={...(P.labels[it.id]||{}),hidden:true};
   else if(it.type==='marker'){const m=P.markers.find(x=>x.id===it.id);if(m)m.hidden=true}
@@ -1882,7 +1905,8 @@ cv.addEventListener('pointerdown',e=>{
       selPts.add(L.id+':'+pos);drag={k:'bend',id:L.id,i:pos,nb:[ld[li],ld[li+1]],moved:true};frame();return}}
   if(!e.shiftKey&&selPts.size){selPts.clear();frame()}
   if(mode==='pan'){drag={k:'pan',p0:[e.clientX,e.clientY],px:v.px,py:v.py,moved:false,scale:vbw()};return}
-  if(mode==='select'&&!lab&&!mk&&!el&&!e.target.closest('[data-ntbox]')){drag={k:'cpan',p0:[e.clientX,e.clientY],c0:[cv.viewBox.baseVal.x+cv.viewBox.baseVal.width/2,cv.viewBox.baseVal.y+cv.viewBox.baseVal.height/2],moved:false,scale:vbw()};return}
+  if(mode==='select'&&!lab&&!mk&&!e.target.closest('[data-ntbox]')&&!(el&&v.part==='both'&&(ELBY[el.dataset.el]||{}).p==='nt')){
+    drag={k:'marq',p0:p,p1:p,add:e.shiftKey,moved:false,click:el?{type:'el',id:el.dataset.el}:null,thr:3*vbw()};return}
   if(mode==='select'&&(lab||mk||el)){
     const hit=lab?(lab.dataset.lab.startsWith('mk:')?{type:'marker',id:lab.dataset.lab.slice(3)}:{type:'label',id:lab.dataset.lab}):mk?{type:'marker',id:mk.dataset.mk}:{type:'el',id:el.dataset.el};
     if(e.shiftKey){ // add to or take out of the selection
@@ -1890,7 +1914,7 @@ cv.addEventListener('pointerdown',e=>{
       else{if(sel)extraSel.add(sel.type+':'+sel.id);sel=hit}
       renderSel();frame();return}
     if(isSel(hit.type,hit.id)&&extraSel.size){ // move everything selected together
-      const items=allSel().filter(x=>x.type!=='el').map(x=>{if(x.type==='label'){const L=scene.labels.find(q=>q.id===x.id);return L?{...x,lp:L.p,c0:[L.cx,L.cy]}:null}const m=P.markers.find(q=>q.id===x.id);return m?{...x,m0:[m.x,m.y]}:null}).filter(Boolean);
+      const items=allSel().filter(x=>x.type!=='el').map(x=>{if(x.type==='label'){const L=scene.labels.find(q=>q.id===x.id);return L?{...x,lp:L.p,c0:[L.cx,L.cy]}:null}if(x.type==='sign'){const sg=signAt(x.id);return sg?{...x,s0:[sg.x,sg.y],sp:sg.p}:null}const m=P.markers.find(q=>q.id===x.id);return m?{...x,m0:[m.x,m.y]}:null}).filter(Boolean);
       drag={k:'group',p0:p,items,moved:false,hit,sn:hit.type==='el'?null:snapSetup(allSel().map(x=>x.type+':'+x.id),hit.type,hit.id)};return}
     extraSel.clear();
   }
@@ -1917,6 +1941,7 @@ cv.addEventListener('pointermove',e=>{
   if(pointDrag){pointDrag.b=svgPt(e);frame();return}
   if(!drag)return;const v=V();
   if(drag.k==='pan'){const dx=(e.clientX-drag.p0[0])*drag.scale,dy=(e.clientY-drag.p0[1])*drag.scale;if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;v.px=drag.px+dx;v.py=drag.py+dy;frame();return}
+  if(drag.k==='marq'){const q=svgPt(e);drag.p1=q;if(!drag.moved&&Math.hypot(q[0]-drag.p0[0],q[1]-drag.p0[1])<drag.thr)return;drag.moved=true;frame();return}
   if(drag.k==='cpan'){const dx=(e.clientX-drag.p0[0])*drag.scale,dy=(e.clientY-drag.p0[1])*drag.scale;if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;if(cz.z>1){cz.cx=drag.c0[0]-dx;cz.cy=drag.c0[1]-dy;frame()}return}
   if(drag.k==='nt'){const q=svgPt(e),dx=q[0]-drag.p0[0],dy=q[1]-drag.p0[1];if(!drag.moved&&Math.hypot(dx,dy)<2)return;drag.moved=true;const iv=scene.G.inv;
     v.ntPos={x:drag.o0[0]+dx,y:drag.o0[1]+dy};v.ntOff={x:0,y:0};frame();return}
@@ -1935,7 +1960,7 @@ cv.addEventListener('pointermove',e=>{
   const p=svgPt(e);let dx=p[0]-drag.p0[0],dy=p[1]-drag.p0[1];if(!drag.moved&&Math.hypot(dx,dy)<2)return;drag.moved=true;
   [dx,dy]=snapDelta(drag.sn,dx,dy,e);
   if(drag.k==='label'){const mp=toMapL(drag.lp,[drag.c0[0]+dx,drag.c0[1]+dy]);v.lpos[drag.id]={x:mp[0],y:mp[1]};frame()}
-  if(drag.k==='group'){const iv=scene.G.inv;for(const it of drag.items){if(it.type==='label'){const mp=toMapL(it.lp,[it.c0[0]+dx,it.c0[1]+dy]);v.lpos[it.id]={x:mp[0],y:mp[1]}}else{const m=P.markers.find(q=>q.id===it.id);if(m){m.x=it.m0[0]+iv[0]*dx+iv[2]*dy;m.y=it.m0[1]+iv[1]*dx+iv[3]*dy}}}frame()}
+  if(drag.k==='group'){const iv=scene.G.inv;for(const it of drag.items){if(it.type==='label'){const mp=toMapL(it.lp,[it.c0[0]+dx,it.c0[1]+dy]);v.lpos[it.id]={x:mp[0],y:mp[1]}}else if(it.type==='sign'){const sg=signAt(it.id),ii=scene.G.iOf(it.sp);if(sg){sg.x=it.s0[0]+ii[0]*dx+ii[2]*dy;sg.y=it.s0[1]+ii[1]*dx+ii[3]*dy}}else{const m=P.markers.find(q=>q.id===it.id);if(m){m.x=it.m0[0]+iv[0]*dx+iv[2]*dy;m.y=it.m0[1]+iv[1]*dx+iv[3]*dy}}}frame()}
   if(drag.k==='marker'){const m=P.markers.find(x=>x.id===drag.id),s=scene.G.sc;const c=Math.cos(-v.rot*D),sn=Math.sin(-v.rot*D);m.x=drag.m0[0]+(c*dx-sn*dy)/s;m.y=drag.m0[1]+(sn*dx+c*dy)/s;frame()}
 });
 const endDrag=e=>{
@@ -1946,6 +1971,7 @@ const endDrag=e=>{
     pointDrag=null;frame();return}
   if(!drag)return;const d=drag;drag=null;if(d.guides)frame();
   if(d.k==='group'&&!d.moved){extraSel.clear();sel=d.hit;renderSel();frame();return}
+  if(d.k==='marq'){endMarquee(d);return}
   if(d.k==='cpan'&&!d.moved&&!d.sel){sel=null;renderSel();frame();return}
   if(d.k==='cpan')return;
   if(d.k==='nt'&&d.moved)renderViews();
